@@ -185,3 +185,42 @@ ggplot(
   ) +
   # white background
   theme_bw()
+
+# Split rainy days into 3 equally sized groups by amount of rain
+# (1 = lightest third, 2 = middle third, 3 = heaviest third)
+rainLevels <- dailyData %>%
+  # keep only rainy days
+  filter(rain_condition == "Rainy") %>%
+  # ntile() sorts the days by rain amount and splits them into 3 equal groups
+  mutate(rain_level = ntile(x = PRCP, n = 3)) %>%
+  # one group per rain level
+  group_by(rain_level) %>%
+  summarise(
+    days = n(),
+    min_rain = min(PRCP),
+    max_rain = max(PRCP),
+    mean_crashes = mean(crash_count)
+  )
+
+# Average crashes on dry days
+# pulls the mean from the Dry row of Table 1
+dryMean <- rainSummary$mean[rainSummary$rain_condition == "Dry"]
+
+# Figure 2: Average daily crashes for each rain level, compared with dry days
+ggplot(
+  data = rainLevels,
+  # rain level on x axis (factor() treats 1, 2, 3 as groups), average crashes on y axis
+  mapping = aes(x = factor(rain_level), y = mean_crashes)
+) +
+  # bar heights come straight from mean_crashes
+  geom_bar(stat = "identity") +
+  # dotted line at the dry day average
+  geom_hline(yintercept = dryMean, linetype = "dotted") +
+  # title and axis labels
+  labs(
+    title = "Average Daily Injury Crashes by Amount of Rain",
+    x = "Rain Level (1 = Lightest, 3 = Heaviest)",
+    y = "Average Number of Injury Crashes"
+  ) +
+  # white background
+  theme_bw()
