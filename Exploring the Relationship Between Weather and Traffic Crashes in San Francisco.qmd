@@ -121,33 +121,37 @@ dailyData <- weatherData %>%
 
 # Introduction
 
-[Write 1--2 paragraphs introducing traffic safety in San Francisco, why daily weather might affect driving behavior and road conditions, and what this report explores. Follow the narrative flow of the example report: hook -> context -> roadmap of the report.]
+\[Write 1--2 paragraphs introducing traffic safety in San Francisco, why daily weather might affect driving behavior and road conditions, and what this report explores. Follow the narrative flow of the example report: hook -\> context -\> roadmap of the report.\]
 
 To investigate how daily weather conditions are associated with the frequency and severity of injury crashes in San Francisco from 2005 through 2025, we focus on three research questions:
 
-1. **Precipitation and Crash Frequency:** Do rainy days have more injury crashes per day than dry days, and does the amount of rainfall matter?
-2. **Temperature and Crash Frequency:** How is daily average temperature related to daily injury crash frequency?
-3. **Weather and Crash Severity:** Does the distribution of crash severity differ between rainy and dry days?
+1.  **Precipitation and Crash Frequency:** Do rainy days have more injury crashes per day than dry days, and does the amount of rainfall matter?
+2.  **Temperature and Crash Frequency:** How is daily average temperature related to daily injury crash frequency?
+3.  **Weather and Crash Severity:** Does the distribution of crash severity differ between rainy and dry days?
 
 # Data Sources and Collection
 
-## Dataset Overview  
+## Dataset Overview
 
-* **Primary Data Source (Traffic Crashes):** Obtained from DataSF [@datasf2026], compiled by the San Francisco Department of Public Health (SFDPH), San Francisco Police Department (SFPD), and San Francisco Municipal Transportation Agency (SFMTA) under the Vision Zero initiative to monitor and reduce traffic injuries and fatalities. Each raw row represents a single *party* (driver, pedestrian, cyclist, or parked vehicle) involved in a police-reported injury crash in San Francisco (excluding highways).
-* **Supplementary Data Source (Daily Weather):** Obtained from the National Oceanic and Atmospheric Administration (NOAA) National Centers for Environmental Information (NCEI) for the San Francisco Downtown station [@noaa2026]. Each row represents one calendar day of weather observations collected for climate monitoring and public forecasting.
+- **Primary Data Source (Traffic Crashes):** Obtained from DataSF [@datasf2026], compiled by the San Francisco Department of Public Health (SFDPH), San Francisco Police Department (SFPD), and San Francisco Municipal Transportation Agency (SFMTA) under the Vision Zero initiative to monitor and reduce traffic injuries and fatalities. Each raw row represents a single *party* (driver, pedestrian, cyclist, or parked vehicle) involved in a police-reported injury crash in San Francisco (excluding highways).
+- **Supplementary Data Source (Daily Weather):** Obtained from the National Oceanic and Atmospheric Administration (NOAA) National Centers for Environmental Information (NCEI) for the San Francisco Downtown station [@noaa2026]. Each row represents one calendar day of weather observations collected for climate monitoring and public forecasting. For our analysis, we limited both datasets to the period from January 1, 2005, to December 31, 2025.
 
-## FAIR and CARE Principles
+## FAIR Principles
 
-[Write 1--2 short paragraphs explaining how these datasets align with the FAIR principles: **Findable** (persistent IDs/URLs and rich metadata on Data.gov, DataSF, and NOAA NCEI), **Accessible** (open public download via standard HTTPS without login barriers), **Interoperable** (standard CSV formats and ISO/standard dates), and **Reusable** (open public domain with clear documentation of caveats and collection protocols). Briefly mention CARE, for example, noting that records are de-identified to protect individual privacy while supporting public-interest street safety.]
+Both datasets are publicly available. We found the traffic crash data through DataSF and the weather data through NOAA, where we could also find information about how the data were collected. Neither dataset required us to pay for access. Since both were available in CSV format, importing them into R was fairly straightforward. However, we needed to change the date format before combining the two datasets. Another useful aspect of these data sources is that they provide descriptions of the variables and discuss some limitations of the data. This information is important for others who may want to use the same datasets for a different study. Based on these characteristics, we believe that both datasets align with the FAIR principles.
 
 ## Data Wrangling and Key Attributes
 
-[Explain the main wrangling challenge—the raw SF dataset is at the party level, meaning one crash appears in multiple rows, and how `distinct(case_id_pkey, .keep_all = TRUE)` collapses it to one case per crash before joining with NOAA daily summaries by date. Explain why `dailyData` left-joins crashes onto `weatherData` and replaces `NA` with `0` (so days with zero crashes aren't dropped).]
+In working with the traffic crash data, one issue we had to deal with was that the number of rows did not necessarily tell us the number of crashes. Each row corresponds to a party involved in a crash. For instance, a crash involving two drivers could appear twice in our data. Because we are interested in the number of crashes rather than the number of parties involved, we used `case_id_pkey` to identify individual crashes. We removed rows with missing IDs and used `distinct()` to keep one observation per crash.
+
+We also wanted both datasets to cover the same period of time, which for our study is from 2005 through 2025. We needed the dates in the same format before we could join the data.
+
+For the first two research questions, our cases of interest are individual days. We counted the number of crashes for each date and joined these counts to the weather data. One thing worth noting here is that we also wanted to account for days on which there were no recorded crashes. If we had started with the crash data when joining the two datasets, we would have lost these days. Instead, we started with the weather data and assigned a value of zero where there was no corresponding crash count. We used `dailyData` to explore crash frequency and `combinedData` to examine the severity of individual crashes.
 
 To address our research questions, we focused on key attributes from both datasets alongside four engineered variables created during data wrangling:
 
-* **Original attributes:** `collision_date` and `DATE` (calendar date of the crash or weather observation), `case_id_pkey` (unique identifier for each crash event), `collision_severity` (overall severity classification of the crash), `number_injured` and `number_killed` (counts of injured or fatally injured individuals per crash), `PRCP` (daily total precipitation in inches), `TMAX` (daily maximum temperature in °F), and `TMIN` (daily minimum temperature in °F).
-* **Engineered attributes:** `crash_count` (total number of unique injury crashes recorded on a given calendar day), `average_temp` (midpoint of the daily high and low temperatures, `(TMAX + TMIN) / 2`, in °F), `rain_condition` (categorical indicator classifying days as `"Rainy"` when `PRCP > 0` and `"Dry"` otherwise), and `rain_level` (ordinal grouping splitting rainy days into three equal-sized tertiles—light, medium, and heavy rain—based on precipitation amount).
+- **Original attributes:** `collision_date` and `DATE` (calendar date of the crash or weather observation), `case_id_pkey` (unique identifier for each crash event), `collision_severity` (overall severity classification of the crash), `number_injured` and `number_killed` (counts of injured or fatally injured individuals per crash), `PRCP` (daily total precipitation in inches), `TMAX` (daily maximum temperature in °F), and `TMIN` (daily minimum temperature in °F).
+- **Engineered attributes:** `crash_count` (total number of unique injury crashes recorded on a given calendar day), `average_temp` (midpoint of the daily high and low temperatures, `(TMAX + TMIN) / 2`, in °F), `rain_condition` (categorical indicator classifying days as `"Rainy"` when `PRCP > 0` and `"Dry"` otherwise), and `rain_level` (ordinal grouping splitting rainy days into three equal-sized tertiles—light, medium, and heavy rain—based on precipitation amount).
 
 # Exploratory Data Analysis and Results
 
@@ -303,7 +307,7 @@ severityTable %>%
 
 # Discussion and Conclusion
 
-[Summarize the main answers to all three research questions in 2--3 paragraphs. Tie your findings back to real-world context (e.g., driver caution in light rain vs. visibility/traction hazards in heavy rain, pedestrian/cyclist exposure in warm weather). Mention limitations, such as excluding highway crashes, using a single downtown weather station for all of San Francisco, and preliminary post-September 2026 workflow caveats, and suggest 1--2 ideas for future work.]
+\[Summarize the main answers to all three research questions in 2--3 paragraphs. Tie your findings back to real-world context (e.g., driver caution in light rain vs. visibility/traction hazards in heavy rain, pedestrian/cyclist exposure in warm weather). Mention limitations, such as excluding highway crashes, using a single downtown weather station for all of San Francisco, and preliminary post-September 2026 workflow caveats, and suggest 1--2 ideas for future work.\]
 
 # References
 
