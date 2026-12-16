@@ -1,0 +1,322 @@
+---
+title: "Exploring the Relationship Between Weather and Traffic Crashes in San Francisco"
+subtitle: "STAT 184 Final Project"
+author: "Joe Kranyak, Eric Chung, Lucas Armbruster"
+date: "2026-12-16"
+format:
+  pdf:
+    toc: false
+    number-sections: false
+    geometry:
+      - margin=1in
+    fig-align: center
+    include-in-header:
+      text: |
+        \usepackage{fvextra}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+bibliography: references.bib
+csl: apa.csl
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup-and-wrangling
+#| include: false
+
+# Style Guide: BOAST Style Guide (https://educationshinyappteam.github.io/Style_Guide/coding.html)
+
+# Load packages
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+
+# Load datasets (update path to "data/..." if stored in a data folder)
+crashData <- read_csv("Traffic_Crashes_Resulting_in_Injury_Parties_Involved.csv")
+weatherData <- read_csv("weather.csv")
+
+# Select relevant columns from the traffic crash dataset
+crashData <- crashData %>%
+  select(
+    case_id_pkey,
+    collision_date,
+    collision_time,
+    accident_year,
+    month,
+    day_of_week,
+    weather_1,
+    weather_2,
+    road_surface,
+    lighting,
+    collision_severity,
+    type_of_collision,
+    number_killed,
+    number_injured,
+    analysis_neighborhood
+  )
+
+# Select relevant columns from the weather dataset
+weatherData <- weatherData %>%
+  select(
+    DATE,
+    PRCP,
+    TMAX,
+    TMIN
+  )
+
+# Standardize date formats
+crashData <- crashData %>%
+  mutate(collision_date = as.Date(collision_date, format = "%Y %b %d"))
+
+weatherData <- weatherData %>%
+  mutate(DATE = as.Date(DATE))
+
+# Keep observations within the same date range (2005-2025)
+crashData <- crashData %>%
+  filter(
+    collision_date >= as.Date("2005-01-01"),
+    collision_date <= as.Date("2025-12-31")
+  )
+
+weatherData <- weatherData %>%
+  filter(
+    DATE >= as.Date("2005-01-01"),
+    DATE <= as.Date("2025-12-31")
+  )
+
+# Remove records with missing crash IDs and keep one record per crash
+uniqueCrashData <- crashData %>%
+  filter(!is.na(case_id_pkey)) %>%
+  distinct(case_id_pkey, .keep_all = TRUE)
+
+# Combine crash-level dataset with daily weather data
+combinedData <- uniqueCrashData %>%
+  left_join(
+    weatherData,
+    by = c("collision_date" = "DATE")
+  ) %>%
+  mutate(
+    average_temp = (TMAX + TMIN) / 2,
+    rain_condition = if_else(PRCP > 0, "Rainy", "Dry")
+  )
+
+# Calculate daily crash counts and join onto all calendar days in weatherData
+dailyCrashes <- uniqueCrashData %>%
+  group_by(collision_date) %>%
+  summarise(crash_count = n(), .groups = "drop")
+
+dailyData <- weatherData %>%
+  left_join(
+    dailyCrashes,
+    by = c("DATE" = "collision_date")
+  ) %>%
+  mutate(
+    crash_count = replace_na(crash_count, 0),
+    average_temp = (TMAX + TMIN) / 2,
+    rain_condition = if_else(PRCP > 0, "Rainy", "Dry")
+  )
+```
+
+# Introduction
+
+\[Write 1--2 paragraphs introducing traffic safety in San Francisco, why daily weather might affect driving behavior and road conditions, and what this report explores. Follow the narrative flow of the example report: hook -\> context -\> roadmap of the report.\]
+
+To investigate how daily weather conditions are associated with the frequency and severity of injury crashes in San Francisco from 2005 through 2025, we focus on three research questions:
+
+1.  **Precipitation and Crash Frequency:** Do rainy days have more injury crashes per day than dry days, and does the amount of rainfall matter?
+2.  **Temperature and Crash Frequency:** How is daily average temperature related to daily injury crash frequency?
+3.  **Weather and Crash Severity:** Does the distribution of crash severity differ between rainy and dry days?
+
+# Data Sources and Collection
+
+## Dataset Overview
+
+- **Primary Data Source (Traffic Crashes):** Obtained from DataSF [@datasf2026], compiled by the San Francisco Department of Public Health (SFDPH), San Francisco Police Department (SFPD), and San Francisco Municipal Transportation Agency (SFMTA) under the Vision Zero initiative to monitor and reduce traffic injuries and fatalities. Each raw row represents a single *party* (driver, pedestrian, cyclist, or parked vehicle) involved in a police-reported injury crash in San Francisco (excluding highways).
+- **Supplementary Data Source (Daily Weather):** Obtained from the National Oceanic and Atmospheric Administration (NOAA) National Centers for Environmental Information (NCEI) for the San Francisco Downtown station [@noaa2026]. Each row represents one calendar day of weather observations collected for climate monitoring and public forecasting. For our analysis, we limited both datasets to the period from January 1, 2005, to December 31, 2025.
+
+## FAIR Principles
+
+Both datasets are publicly available. We found the traffic crash data through DataSF and the weather data through NOAA, where we could also find information about how the data were collected. Neither dataset required us to pay for access. Since both were available in CSV format, importing them into R was fairly straightforward. However, we needed to change the date format before combining the two datasets. Another useful aspect of these data sources is that they provide descriptions of the variables and discuss some limitations of the data. This information is important for others who may want to use the same datasets for a different study. Based on these characteristics, we believe that both datasets align with the FAIR principles.
+
+## Data Wrangling and Key Attributes
+
+In working with the traffic crash data, one issue we had to deal with was that the number of rows did not necessarily tell us the number of crashes. Each row corresponds to a party involved in a crash. For instance, a crash involving two drivers could appear twice in our data. Because we are interested in the number of crashes rather than the number of parties involved, we used `case_id_pkey` to identify individual crashes. We removed rows with missing IDs and used `distinct()` to keep one observation per crash.
+
+We also wanted both datasets to cover the same period of time, which for our study is from 2005 through 2025. We needed the dates in the same format before we could join the data.
+
+For the first two research questions, our cases of interest are individual days. We counted the number of crashes for each date and joined these counts to the weather data. One thing worth noting here is that we also wanted to account for days on which there were no recorded crashes. If we had started with the crash data when joining the two datasets, we would have lost these days. Instead, we started with the weather data and assigned a value of zero where there was no corresponding crash count. We used `dailyData` to explore crash frequency and `combinedData` to examine the severity of individual crashes.
+
+To address our research questions, we focused on key attributes from both datasets alongside four engineered variables created during data wrangling:
+
+- **Original attributes:** `collision_date` and `DATE` (calendar date of the crash or weather observation), `case_id_pkey` (unique identifier for each crash event), `collision_severity` (overall severity classification of the crash), `number_injured` and `number_killed` (counts of injured or fatally injured individuals per crash), `PRCP` (daily total precipitation in inches), `TMAX` (daily maximum temperature in °F), and `TMIN` (daily minimum temperature in °F).
+- **Engineered attributes:** `crash_count` (total number of unique injury crashes recorded on a given calendar day), `average_temp` (midpoint of the daily high and low temperatures, `(TMAX + TMIN) / 2`, in °F), `rain_condition` (categorical indicator classifying days as `"Rainy"` when `PRCP > 0` and `"Dry"` otherwise), and `rain_level` (ordinal grouping splitting rainy days into three equal-sized tertiles—light, medium, and heavy rain—based on precipitation amount).
+
+# Exploratory Data Analysis and Results
+
+## Precipitation and Crash Frequency
+
+[Introduce table @tbl-rain-summary and @fig-rain-boxplot in narrative text before they appear. Highlight the key takeaway: rainy days averaged 8.42 injury crashes per day compared to 8.37 on dry days, with identical medians (8) and ranges (0 to 23).]
+
+```{r}
+#| label: tbl-rain-summary
+#| tbl-cap: "Daily Injury Crashes in San Francisco on Dry and Rainy Days, 2005 to 2025"
+
+rainSummary <- dailyData %>%
+  group_by(rain_condition) %>%
+  summarise(
+    days = n(),
+    mean = mean(crash_count),
+    median = median(crash_count),
+    sd = sd(crash_count),
+    min = min(crash_count),
+    max = max(crash_count),
+    .groups = "drop"
+  )
+
+rainSummary %>%
+  kable(
+    digits = 2,
+    booktabs = TRUE,
+    format.args = list(big.mark = ","),
+    col.names = c(
+      "Weather", "Days", "Mean", "Median",
+      "Standard Deviation", "Minimum", "Maximum"
+    ),
+    align = c("l", rep("c", 6))
+  ) %>%
+  kable_styling(
+    latex_options = c("striped", "HOLD_position"),
+    full_width = FALSE
+  )
+```
+
+```{r}
+#| label: fig-rain-boxplot
+#| fig-cap: "Distribution of Daily Injury Crashes in San Francisco on Dry vs. Rainy Days (2005--2025)"
+#| fig-width: 6
+#| fig-height: 3.8
+
+ggplot(
+  data = dailyData,
+  mapping = aes(x = rain_condition, y = crash_count, fill = rain_condition)
+) +
+  geom_boxplot() +
+  labs(
+    title = "Daily Injury Crashes on Dry and Rainy Days",
+    x = "Weather That Day",
+    y = "Number of Injury Crashes"
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+[Interpret figure @fig-rain-boxplot, then transition to the deeper question: does rainfall *intensity* matter? Introduce @fig-rain-levels and explain how light rain days (8.02 crashes/day) pull down the overall rainy-day average, masking the increase seen during heavy rain (8.81 crashes/day) compared to the dry-day baseline (8.37).]
+
+```{r}
+#| label: fig-rain-levels
+#| fig-cap: "Average Daily Injury Crashes Across Three Equal-Sized Rainfall Tertiles Compared to the Dry-Day Mean (Dotted Line)"
+#| fig-width: 6
+#| fig-height: 3.8
+
+rainLevels <- dailyData %>%
+  filter(rain_condition == "Rainy") %>%
+  mutate(rain_level = ntile(x = PRCP, n = 3)) %>%
+  group_by(rain_level) %>%
+  summarise(
+    days = n(),
+    min_rain = min(PRCP),
+    max_rain = max(PRCP),
+    mean_crashes = mean(crash_count),
+    .groups = "drop"
+  )
+
+dryMean <- rainSummary$mean[rainSummary$rain_condition == "Dry"]
+
+ggplot(
+  data = rainLevels,
+  mapping = aes(x = factor(rain_level), y = mean_crashes)
+) +
+  geom_bar(stat = "identity", fill = "steelblue") +
+  geom_hline(yintercept = dryMean, linetype = "dotted", linewidth = 0.8) +
+  labs(
+    title = "Average Daily Injury Crashes by Amount of Rain",
+    x = "Rain Level (1 = Lightest, 3 = Heaviest)",
+    y = "Average Number of Injury Crashes"
+  ) +
+  theme_bw()
+```
+
+## Temperature and Crash Frequency
+
+[Introduce and interpret figure @fig-temp-scatter once your team finishes the temperature scatter plot. Discuss whether warmer days show higher crash counts and whether the trend differs between rainy and dry days.]
+
+```{r}
+#| label: fig-temp-scatter
+#| fig-cap: "Daily Average Temperature vs. Daily Injury Crashes by Rain Condition (2005--2025)"
+#| fig-width: 6.5
+#| fig-height: 4
+
+# TODO: Replace or customize with your team's finalized RQ2 plot
+ggplot(
+  data = dailyData %>% filter(!is.na(average_temp), !is.na(rain_condition)),
+  mapping = aes(x = average_temp, y = crash_count, color = rain_condition)
+) +
+  geom_point(alpha = 0.25, size = 1) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Daily Injury Crashes vs. Average Daily Temperature",
+    x = "Average Daily Temperature (°F)",
+    y = "Number of Injury Crashes",
+    color = "Weather"
+  ) +
+  theme_bw()
+```
+
+## Weather and Crash Severity
+
+[Introduce and interpret table @tbl-severity once your team finalizes the crash severity relative frequency table. Note whether fatal or severe injury crashes make up a larger share of collisions on rainy days vs. dry days.]
+
+```{r}
+#| label: tbl-severity
+#| tbl-cap: "Relative Frequency of Injury Crash Severity on Dry vs. Rainy Days (2005--2025)"
+
+# TODO: Replace or customize with your team's finalized RQ3 table
+severityTable <- combinedData %>%
+  filter(!is.na(rain_condition), !is.na(collision_severity)) %>%
+  count(rain_condition, collision_severity) %>%
+  group_by(rain_condition) %>%
+  mutate(percent = 100 * n / sum(n)) %>%
+  ungroup() %>%
+  select(rain_condition, collision_severity, n, percent)
+
+severityTable %>%
+  kable(
+    digits = 2,
+    booktabs = TRUE,
+    format.args = list(big.mark = ","),
+    col.names = c("Weather", "Collision Severity", "Crashes", "Percent (%)"),
+    align = c("l", "l", "r", "r")
+  ) %>%
+  kable_styling(
+    latex_options = c("striped", "HOLD_position"),
+    full_width = FALSE
+  )
+```
+
+# Discussion and Conclusion
+
+\[Summarize the main answers to all three research questions in 2--3 paragraphs. Tie your findings back to real-world context (e.g., driver caution in light rain vs. visibility/traction hazards in heavy rain, pedestrian/cyclist exposure in warm weather). Mention limitations, such as excluding highway crashes, using a single downtown weather station for all of San Francisco, and preliminary post-September 2026 workflow caveats, and suggest 1--2 ideas for future work.\]
+
+# References
+
+::: {#refs}
+:::
+
+\newpage
+
+# Code Appendix
+
+```{r codeAppend, ref.label=knitr::all_labels(), echo=TRUE, eval=FALSE}
+```
