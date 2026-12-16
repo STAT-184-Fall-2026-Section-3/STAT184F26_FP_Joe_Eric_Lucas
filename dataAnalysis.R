@@ -1,7 +1,11 @@
+# Style guide: Tidyverse Style Guide (https://style.tidyverse.org/)
+
 # Load packages
 library(tidyverse)
 library(knitr)
 library(kableExtra)
+library(janitor)
+# tabyl() and adorn functions for the severity table
 
 # Load datasets
 crashData <- read_csv("Traffic_Crashes_Resulting_in_Injury_Parties_Involved.csv")
@@ -157,7 +161,8 @@ rainSummaryTable <- rainSummary %>%
     # round to 2 decimals
     digits = 2,
     # readable column names
-    col.names = c("Weather", "Days", "Mean", "Median", "Standard Deviation", "Minimum", "Maximum"),
+    col.names = c("Weather", "Days", "Mean", "Median", 
+                  "Standard Deviation", "Minimum", "Maximum"),
     # left align the first column, center the other 6
     align = c("l", rep("c", 6))
   ) %>%
@@ -170,57 +175,167 @@ rainSummaryTable <- rainSummary %>%
 
 print(rainSummaryTable)
 
-# Figure 1: Daily crash counts on rainy vs. dry days
-ggplot(
-  data = dailyData,
-  # weather on x axis, crashes on y axis
-  mapping = aes(x = rain_condition, y = crash_count)
-) +
-  # one box per group
-  geom_boxplot() +
-  labs(
-    title = "Daily Injury Crashes on Dry and Rainy Days",
-    x = "Weather That Day",
-    y = "Number of Injury Crashes"
-  ) +
-  # white background
-  theme_bw()
+# Rain intensity: Dry, Low, Med, High
+# split rainy days into 3 equally sized groups by amount of rain, and dry stays
+dailyData <- dailyData %>%
+  mutate(
+    # rain amount on rainy days only
+    rainy_amount = if_else(PRCP > 0, PRCP, NA),
+    # ntile() sorts rainy days by rain amount and splits them into 3 equal groups
+    rain_level = ntile(x = rainy_amount, n = 3),
+    # turn the group numbers into labels
+    rain_intensity = if_else(
+      PRCP == 0, "Dry",
+      if_else(rain_level == 1, "Low",
+        if_else(rain_level == 2, "Med", "High")
+      )
+    ),
+    # put the labels in order from no rain to the most rain
+    rain_intensity = factor(rain_intensity, levels = c("Dry", "Low", "Med", "High"))
+  )
 
-# Split rainy days into 3 equally sized groups by amount of rain
-# (1 = lightest third, 2 = middle third, 3 = heaviest third)
-rainLevels <- dailyData %>%
-  # keep only rainy days
-  filter(rain_condition == "Rainy") %>%
-  # ntile() sorts the days by rain amount and splits them into 3 equal groups
-  mutate(rain_level = ntile(x = PRCP, n = 3)) %>%
-  # one group per rain level
-  group_by(rain_level) %>%
+# Table 2: Daily crash counts by rain intensity
+intensitySummary <- dailyData %>%
+  # skip the days with no rain measurement
+  filter(!is.na(rain_intensity)) %>%
+  # one group for each intensity
+  group_by(rain_intensity) %>%
   summarise(
     days = n(),
     min_rain = min(PRCP),
     max_rain = max(PRCP),
-    mean_crashes = mean(crash_count)
+    # average crashes per day
+    mean = mean(crash_count),
+    median = median(crash_count),
+    sd = sd(crash_count)
   )
 
-# Average crashes on dry days
-# pulls the mean from the Dry row of Table 1
-dryMean <- rainSummary$mean[rainSummary$rain_condition == "Dry"]
+intensityTable <- intensitySummary %>%
+  kable(
+    # title
+    caption = "Daily Injury Crashes in San Francisco by Rain Intensity, 2005 to 2025",
+    # round to 2 decimals
+    digits = 2,
+    # column names
+    col.names = c("Rain Intensity", "Days", "Least Rain (in)", "Most Rain (in)", 
+                  "Mean", "Median", "Standard Deviation"),
+    # left align the first column, center the other 6
+    align = c("l", rep("c", 6))
+  ) %>%
+  kable_styling(
+    # striped rows and less spacing
+    bootstrap_options = c("striped", "condensed"),
+    # not stretched across the page
+    full_width = FALSE
+  )
 
-# Figure 2: Average daily crashes for each rain level, compared with dry days
+print(intensityTable)
+
+# Figure 1: Daily crash counts by rain intensity
 ggplot(
-  data = rainLevels,
-  # rain level on x axis (factor() treats 1, 2, 3 as groups), average crashes on y axis
-  mapping = aes(x = factor(rain_level), y = mean_crashes)
+  data = filter(dailyData, !is.na(rain_intensity)),
+  # rain intensity on x axis, crashes per day on y axis
+  mapping = aes(x = rain_intensity, y = crash_count)
 ) +
-  # bar heights come straight from mean_crashes
-  geom_bar(stat = "identity") +
-  # dotted line at the dry day average
-  geom_hline(yintercept = dryMean, linetype = "dotted") +
+  # one dot per day, with jitter so the dots don't stack on top of each other
+  geom_jitter(
+    width = 0.3,
+    height = 0,
+    alpha = 0.3,
+    color = "gray"
+  ) +
+  geom_boxplot(
+    fill = NA,
+    outlier.shape = NA
+  ) +
   # title and axis labels
   labs(
-    title = "Average Daily Injury Crashes by Amount of Rain",
-    x = "Rain Level (1 = Lightest, 3 = Heaviest)",
-    y = "Average Number of Injury Crashes"
+    title = "Daily Injury Crashes by Rain Intensity",
+    x = "Rain Intensity",
+    y = "Number of Injury Crashes in a Day"
   ) +
   # white background
+  theme_bw()
+
+# Figure 2: Average temperature vs. daily crashes, on rainy and dry days
+ggplot(
+  data = filter(dailyData, !is.na(average_temp)),
+  # temperature on x axis, crashes on y axis, color by rainy or dry
+  mapping = aes(x = average_temp, y = crash_count, color = rain_condition)
+) +
+  # one point per day
+  geom_point(alpha = 0.3) +
+  # trend line for each group
+  geom_smooth(method = "lm", se = TRUE) +
+  # colors for dry and rainy
+  scale_color_manual(values = c("orange", "blue")) +
+  # title, axis labels, and legend title
+  labs(
+    title = "Average Daily Temperature and Injury Crashes",
+    x = "Average Temperature (F)",
+    y = "Number of Injury Crashes in a Day",
+    color = "Weather"
+  ) +
+  theme_bw()
+
+# Table 3: Crash severity on rainy vs. dry days
+severityTable <- combinedData %>%
+  # leave out crashes on days with no weather record
+  filter(!is.na(rain_condition)) %>%
+  # severity as rows, dry/rainy as columns
+  tabyl(collision_severity, rain_condition) %>%
+  # add a total row
+  adorn_totals(where = "row") %>%
+  # percent of each column
+  adorn_percentages(denominator = "col") %>%
+  # show percents with 2 decimals
+  adorn_pct_formatting(digits = 2) %>%
+  # put the counts in front of the percents
+  adorn_ns(position = "front") %>%
+  # label the rows and columns
+  adorn_title(
+    placement = "combined",
+    row_name = "Crash Severity",
+    col_name = "Weather"
+  )
+
+severityKable <- severityTable %>%
+  kable(
+    caption = "Severity of Injury Crashes on Dry and Rainy Days, 2005 to 2025",
+    # left align the first column, center the other 2
+    align = c("l", "c", "c")
+  ) %>%
+  kable_styling(
+    bootstrap_options = c("striped", "condensed"),
+    full_width = FALSE
+  )
+
+print(severityKable)
+
+# Figure 3: Percent of crashes at each severity, on rainy vs. dry days
+severityPercents <- combinedData %>%
+  # skip crashes on days with no rain measurement
+  filter(!is.na(rain_condition)) %>%
+  # one group for each weather and severity combination
+  group_by(rain_condition, collision_severity) %>%
+  # count crashes in each group
+  summarise(crashes = n()) %>%
+  # percent within dry or rainy
+  mutate(percent = crashes / sum(crashes) * 100)
+
+ggplot(
+  data = severityPercents,
+  # severity on x axis, percent on y axis, color fill by rainy or dry
+  mapping = aes(x = collision_severity, y = percent, fill = rain_condition)
+) +
+  geom_bar(stat = "identity", position = "dodge") +
+  # colors for dry and rainy
+  scale_fill_manual(values = c("orange", "blue")) +
+  # title, axis labels, and legend title
+  labs(
+    title = "Severity of Injury Crashes on Dry and Rainy Days",
+    x = "Crash Severity",
+    y = "Percent of Crashes",
+    fill = "Weather"
+  ) +
   theme_bw()
