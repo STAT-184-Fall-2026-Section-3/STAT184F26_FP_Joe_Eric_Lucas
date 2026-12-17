@@ -142,7 +142,10 @@ dailyData <- dailyData %>%
 
 # Introduction
 
-\[Write 1--2 paragraphs introducing traffic safety in San Francisco, why daily weather might affect driving behavior and road conditions, and what this report explores. Follow the narrative flow of the example report: hook -\> context -\> roadmap of the report.\]
+Traffic accidents are a daily concern in big cities like San Francisco where drivers, cyclists, pedestrians, and parked vehicles are constantly sharing the street pace. For a city like San Francisco, a city that is actively working on improving traffic safety under its Vision Zero initiative, understanding every factor when it comes to safety is very important. A common concern among the population is weather. Rain can reduce visibility and road traction while days with less weather conditions may encourage drivers and pedestrians to travel more. On the other hand, bad weather causes people to be more alert which can reduce accidents or prevent unnecessary trips in the first place. These combined factors can make it difficult to find the relationship between daily weather and crashes without extensive research. 
+
+In this report, we collected 21 years of traffic data from San Francisco alongside each day's weather conditions to explore the relationship between everyday weather patterns and its effect on road safety. We started with an overview and review of our data, mentioning the FAIR principles that it follows and how we wrangled the data to be able to combine the party-level crash reports with daily weather summaries to be able to perform our analysis. We then present our exploratory data analysis across tables and visualizations before closing with a discussion of our findings, limitations, and potential next steps.
+
 
 To investigate how daily weather conditions are associated with the frequency and severity of injury crashes in San Francisco from 2005 through 2025, we focus on three research questions:
 
