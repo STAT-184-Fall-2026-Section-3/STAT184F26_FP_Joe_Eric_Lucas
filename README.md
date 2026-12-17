@@ -62,7 +62,7 @@ I've provided the project guidelines as a checklist in this README. This means t
     - [ ] There should be narrative text helping readers to better understand what the visualization helps them to learn about the data and context.
   - [ ] Your report should narrative text (beyond explaining tables and figures) that explains the context and helps the reader make sense of what is going on.
   - [ ] __Optional:__ For those who want to challenge themselves further, feel free to include a section on using other statistical methods such as hypothesis testing, regression, ANOVA, or machine learning--see Chapter 18 of the Data Computing eBook.
-  - [ ]  You should properly cite any work you reference (including data) according to your choice of citation style. I've included files for APA7 and MLA9 as part of this template. If you want to use a different citation style, you will need download the CSL file from the [Zotero Style Respository](https://www.zotero.org/styles/) and include it in your team's repo.
+  - [x]  You should properly cite any work you reference (including data) according to your choice of citation style. I've included files for APA7 and MLA9 as part of this template. If you want to use a different citation style, you will need download the CSL file from the [Zotero Style Respository](https://www.zotero.org/styles/) and include it in your team's repo.
 - [x] Use GitHub to share changes and edits; there should be multiple commits to your repo.
   - [x] Each team member must have at least two (2) commits in the repo's history.
   - [x] There should be at must be at least one Pull Request that resulted in a successful merging of two branches.
@@ -76,10 +76,6 @@ I've provided the project guidelines as a checklist in this README. This means t
 - [ ] Finalize your work and submit your report as a __PDF__ to the appropriate submission portal in Canvas by the deadline.
   - [ ] As a comment on your submission, include a link to your team's project repo.
 - [ ] Each team member must complete their own copy of the Self & Peer Evaluations QMD file and upload the rendered file (HTML, PDF, or Word) to the appropriate submission portal in Canvas by the deadline (submission portal will not open until Finals Week).
-
-## Work-in-Progress Presentations
-
-In the last week of classes (Dec. 9th and 11th), each group will give a short presentation to the class (<mark>approximately 3-5 minutes</mark>). In the presentation, each team will share the context/research question they are exploring, the datasets/sources they will obtain data from, __one (1)__ insight they have had, __one (1)__ challenge they have encountered as they were working so far. As the name suggests, these presentations are not for teams to present polished and completed reports but instead to give a snapshot of what they are currently doing to help inspire other teams.
 
 ## Learning Objectives and Outcomes Assessed
 + Code: Students will develop their ability to create reproducible code that others can understand.
@@ -109,29 +105,3 @@ In the last week of classes (Dec. 9th and 11th), each group will give a short pr
 + Meta: Students will develop their skills in self-reflection and working with others.
   + Meta.1: The student will demonstrate that they can work effectively with others.
   + Meta.2: The student will demonstrate that they can meaningfully reflect upon their learning experiences.
-
-## FAQs
-+ __I want to work alone. Can I do this project by myself?__
-  + No. Statistics and Data Science are deeply collaborative fields and you need to learn how to work effectively in a team setting. As such this project was designed with collaboration and team work as a core component. 
-+ __Can we use a past project from another course for this project?__
-  + No. Submitted work that you already received a grade in another course is a violation of Academic Integrity.
-+ __Can we use a project from another (current) course for this project?__
-  + No. There is not enough time for the faculty to meet and negotiate how one project will fully satisfy the requirements for the separate courses.
-+ __One of the team members works in a research lab. Can we use data from that lab for our project?__
-  + YES! Provided you have permission from the lab's Principle Investigator (PI).
-+ __Can we use the data from another course's project?__
-  + Tentatively, yes. Your team will need to disclose this as part of your data provenance and check with Abby early on in the process. While you may use the data, you *may not* use the same analysis as what was used in the other course's project. Be prepared to show the other course's project.   
-+ __What does a good example of the Final Project look like?__
-  - Check out the various projects listed at the end of the Data Computing eBook as well as the example report. Those as well as the activities, especially towards the later parts of the course can help give you a sense of the scope for this project.
-+ __Can I use Python (or another language)?__
-  - STAT 184 is an R programming course, and the project is intended to evaluate learning objectives of this course so you should mostly be using R and your entire analysis must be self-contained in a single QMD.  However, if you want to do something in the project that we have not learned about in class (using R) and prefer to use Python or some other language for that purpose it's fine to include some Python chunks in your QMD file, just run these ideas by Abby first.
-+ __Where can we get ideas for good data sources?__
-  - https://www.data.gov/ --home of US government open data initiative.  Similarly, many states & communities have their own open data websites as well if you search the Internet.
-  - https://github.com/fivethirtyeight/data --FiveThirtyEight (https://fivethirtyeight.com/) is a media outlet known for doing some excellent data analysis in many of their articles and stories.  Much of their data is shared in a GitHub Repo.
-  - https://github.com/nytimes --New York Times GitHub Repo with supporting data from many stories they have published.
-  - https://github.com/rfordatascience/tidytuesday --Your primary data set must NOT come from an R package.  You can usually download a CSV of the data hosted by Tidy Tuesday (if needed for your primary--they give you the `read_csv` code) or you can use their R package directly for a secondary source.
-  - https://scorenetwork.org/ --The SCORE Network is a national network for developing and disseminating projects and data at the intersection of Sports and Data Science.
-  - Keep in mind that if any team submits a project that looks too similar to work done by someone else (e.g., analysis posted on Kaggle.com) it would be an academic integrity violation. Once you choose your data sources, do a quick search of them to see if there is analysis of that data posted somewhere and make sure your plan is not identical to what you find.
-+ __We're really stuck on what to do. Help?__
-  - What shared interests does your team have? Do you all like a particular sport? Do you like a particular type of music? Do you like to play video games?
-  - Come talk to me. I can help you come up with an idea.
