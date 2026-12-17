@@ -142,7 +142,7 @@ dailyData <- dailyData %>%
 
 # Introduction
 
-Traffic accidents are a daily concern in big cities like San Francisco where drivers, cyclists, pedestrians, and parked vehicles are constantly sharing the street pace. For a city like San Francisco, a city that is actively working on improving traffic safety under its Vision Zero initiative, understanding every factor when it comes to safety is very important. A common concern among the population is weather. Rain can reduce visibility and road traction while days with less weather conditions may encourage drivers and pedestrians to travel more. On the other hand, bad weather causes people to be more alert which can reduce accidents or prevent unnecessary trips in the first place. These combined factors can make it difficult to find the relationship between daily weather and crashes without extensive research. 
+Traffic accidents are a daily concern in big cities like San Francisco where drivers, cyclists, pedestrians, and parked vehicles are constantly sharing the street space. For a city like San Francisco, a city that is actively working on improving traffic safety under its Vision Zero initiative, understanding every factor when it comes to safety is very important. A common concern among the population is weather. Rain can reduce visibility and road traction while days with less weather conditions may encourage drivers and pedestrians to travel more. On the other hand, bad weather causes people to be more alert which can reduce accidents or prevent unnecessary trips in the first place. These combined factors can make it difficult to find the relationship between daily weather and crashes without extensive research. 
 
 In this report, we collected 21 years of traffic data from San Francisco alongside each day's weather conditions to explore the relationship between everyday weather patterns and its effect on road safety. We started with an overview and review of our data, mentioning the FAIR principles that it follows and how we wrangled the data to be able to combine the party-level crash reports with daily weather summaries to be able to perform our analysis. We then present our exploratory data analysis across tables and visualizations before closing with a discussion of our findings, limitations, and potential next steps.
 
@@ -175,7 +175,7 @@ For the first two research questions, our cases of interest are individual days.
 To address our research questions, we focused on key attributes from both datasets alongside four engineered variables created during data wrangling:
 
 - **Original attributes:** `collision_date` and `DATE` (calendar date of the crash or weather observation), `case_id_pkey` (unique identifier for each crash event), `collision_severity` (overall severity classification of the crash), `number_injured` and `number_killed` (counts of injured or fatally injured individuals per crash), `PRCP` (daily total precipitation in inches), `TMAX` (daily maximum temperature in °F), and `TMIN` (daily minimum temperature in °F).
-- **Engineered attributes:** `crash_count` (total number of unique injury crashes recorded on a given calendar day), `average_temp` (midpoint of the daily high and low temperatures, `(TMAX + TMIN) / 2`, in °F), `rain_condition` (categorical indicator classifying days as `"Rainy"` when `PRCP > 0` and `"Dry"` otherwise), and `rain_level` (ordinal grouping splitting rainy days into three equal-sized tertiles—light, medium, and heavy rain—based on precipitation amount).
+- **Engineered attributes:** `crash_count` (total number of unique injury crashes recorded on a given calendar day), `average_temp` (midpoint of the daily high and low temperatures, `(TMAX + TMIN) / 2`, in °F), `rain_condition` (categorical indicator classifying days as `"Rainy"` when `PRCP > 0` and `"Dry"` otherwise), and `rain_intensity` (labels each day as Dry, or splits rainy days into three equal sized groups by rain amount: Low, Medium, or High).
 
 # Exploratory Data Analysis and Results
 
@@ -186,6 +186,7 @@ We first compared all dry days to all days that had any measured amount of rain 
 ```{r}
 #| label: tbl-rain-summary
 #| tbl-cap: "Daily Injury Crashes in San Francisco on Dry and Rainy Days, 2005 to 2025"
+#| tbl-pos: H
 
 rainSummary <- dailyData %>%
   group_by(rain_condition) %>%
@@ -202,18 +203,13 @@ rainSummary <- dailyData %>%
 rainSummary %>%
   kable(
     digits = 2,
-    booktabs = TRUE,
-    format.args = list(big.mark = ","),
     col.names = c(
       "Weather", "Days", "Mean", "Median",
       "Standard Deviation", "Minimum", "Maximum"
     ),
     align = c("l", rep("c", 6))
   ) %>%
-  kable_styling(
-    latex_options = c("striped", "HOLD_position"),
-    full_width = FALSE
-  )
+  kable_classic(full_width = FALSE)
 ```
 
 Since "rainy" days group all days with a light drizzle or a major storm together, we next split the rainy days into three equal-sized groups by how much rain fell: Low (0.01 to 0.08 inches), Medium (0.08 to 0.30 inches), and High (0.30 to 5.46 inches). @tbl-rain-intensity shows that crashes rise as rain gets heavier. Low rain days averaged 8.02 crashes, slightly below dry days, Medium rain days averaged 8.43, and High rain days averaged 8.81, about 5% more than dry days. High rain days were also the only group with a higher median (9). The lower crash counts on light rain days cancel out the higher counts on heavy rain days, which explains why dry and rainy days looked nearly identical in the first comparison.
@@ -221,6 +217,7 @@ Since "rainy" days group all days with a light drizzle or a major storm together
 ```{r}
 #| label: tbl-rain-intensity
 #| tbl-cap: "Daily Injury Crashes in San Francisco by Rain Intensity, 2005 to 2025"
+#| tbl-pos: H
 
 # Table 2: Daily crash counts by rain intensity
 intensitySummary <- dailyData %>%
@@ -238,10 +235,8 @@ intensitySummary <- dailyData %>%
     sd = sd(crash_count)
   )
 
-intensityTable <- intensitySummary %>%
+intensitySummary %>%
   kable(
-    # title
-    caption = "Daily Injury Crashes in San Francisco by Rain Intensity, 2005 to 2025",
     # round to 2 decimals
     digits = 2,
     # column names
@@ -250,12 +245,7 @@ intensityTable <- intensitySummary %>%
     # left align the first column, center the other 6
     align = c("l", rep("c", 6))
   ) %>%
-  kable_styling(
-    # striped rows and less spacing
-    bootstrap_options = c("striped", "condensed"),
-    # not stretched across the page
-    full_width = FALSE
-  )
+  kable_classic(full_width = FALSE)
 ```
 
 @fig-rain-intensity shows every day as a dot. The dry day group is much larger than any rainy day group, with about 6,225 days compared with about 470 in each rainy day group. The boxes overlap heavily, and the standard deviations are similar across groups. So, the difference between groups is small compared with how much crash counts vary from one day to another.
@@ -264,8 +254,9 @@ intensityTable <- intensitySummary %>%
 #| label: fig-rain-intensity
 #| fig-cap: "Daily Injury Crashes by Rain Intensity, 2005 to 2025"
 #| fig-alt: "Box plots with one dot per day for dry, low, medium, and high rain days. The dry group has many more dots than the three rain groups. Medians are 8 crashes per day for dry, low, and medium rain, and 9 for high rain."
-#| fig-width: 6
-#| fig-height: 4
+#| fig-width: 6.5
+#| fig-height: 3.5
+#| fig-pos: H
 
 # Figure 1: Daily crash counts by rain intensity
 ggplot(
@@ -303,7 +294,8 @@ ggplot(
 #| fig-cap: "Daily Average Temperature vs. Daily Injury Crashes by Rain Condition (2005--2025)"
 #| fig-alt: "Scatter plot of average daily temperature against daily injury crashes, colored by dry or rainy days, with a trend line for each. The dry day trend line rises from about 6.5 to about 11.5 crashes per day as temperature increases. The rainy day trend line rises only slightly."
 #| fig-width: 6.5
-#| fig-height: 4
+#| fig-height: 3.5
+#| fig-pos: H
 
 # Figure 2: Average temperature vs. daily crashes, on rainy and dry days
 ggplot(
@@ -334,6 +326,7 @@ Next, we looked at whether crashes on rainy days tend to be more serious. @tbl-s
 ```{r}
 #| label: tbl-severity
 #| tbl-cap: "Relative Frequency of Injury Crash Severity on Dry vs. Rainy Days (2005--2025)"
+#| tbl-pos: H
 
 # Table 3: Crash severity on rainy vs. dry days
 severityTable <- combinedData %>%
@@ -357,19 +350,17 @@ severityTable <- combinedData %>%
   )
 
 severityTable %>%
-  kable(booktabs = TRUE, align = c("l", "c", "c")) %>%
-  kable_styling(
-    latex_options = c("striped", "HOLD_position"),
-    full_width = FALSE
-  )
+  kable(align = c("l", "c", "c")) %>%
+  kable_classic(full_width = FALSE)
 ```
 
 ```{r}
 #| label: fig-severity
 #| fig-cap: "Percent of Injury Crashes at Each Severity on Dry and Rainy Days, 2005 to 2025"
 #| fig-alt: "Side by side bar chart of crash severity percentages. Complaint of pain is higher on rainy days, while other visible injury, severe injury, and fatal crashes are each slightly higher on dry days."
-#| fig-width: 7
+#| fig-width: 6.5
 #| fig-height: 4
+#| fig-pos: H
 
 # Figure 3: Percent of crashes at each severity, on rainy vs. dry days
 severityPercents <- combinedData %>%
@@ -397,22 +388,26 @@ ggplot(
     y = "Percent of Crashes",
     fill = "Weather"
   ) +
-  theme_bw()
+  theme_bw() +
+  theme(legend.position = "bottom")
 ```
 
 # Discussion and Conclusion
 
 Our first question asked whether rainy days have more injury crashes than dry days. Overall, they do not. Rainy and dry days averaged almost the same number of crashes. However, the amount of rain matters. Days with heavy rain averaged about 5% more crashes than dry days, while days with light rain averaged slightly fewer crashes than dry days. For our second question, warmer dry days had noticeably more crashes, while temperature made less of a difference on rainy days. For our third question, crashes on rainy days were actually slightly less serious, with a slightly smaller share of severe and fatal crashes compared to crashes on dry days.
 
-Our analysis has a few limitations. We did not run any statistical tests, so we can only say that heavy rain days had more crashes on average, and not that the difference is statistically significant.
+Our analysis has a few limitations. We did not run any statistical tests, so we can only say that heavy rain days had more crashes on average, and not that the difference is statistically significant. We used a single downtown weather station, so rain in another neighborhood may not match the station's data. Also, our crash data only includes police-reported crashes that caused an injury, and does not include highway crashes. Daily totals also cannot tell us whether a crash happened while it was actually raining. Last, 283 crashes were missing weather data and were left out of our analysis.
 
-In the future, we could test whether these differences we found are statistically significant.
+Next, we could test whether these differences we found are statistically significant, match each crash to the weather at the hour it happened using its nearest weather station, and account for how many total people were on the roads of San Francisco each day.
+
+{{< pagebreak >}}
+
 # References
 
 ::: {#refs}
 :::
 
-\newpage
+{{< pagebreak >}}
 
 # Code Appendix
 
