@@ -10,13 +10,13 @@ This project explores the relationship between weather conditions and traffic cr
 
 ## Key Takeaways
 
-ADD LATER
+Rainy and dry days averaged almost the same number of crashes. However, days with heavy rain averaged about 5% more crashes than dry days, while days with light rain averaged slightly fewer crashes.
 
-DELETE THIS This repo will serve as the template file for the final course project. Further, this README file contains the project guidelines as a checklist, key dates to be aware of, the list of learning outcomes being assessed with this project, and a few suggestions. Be sure to read through all portions of the README carefully. For your final GitHub repository, you should update this README, leaving only the checklist, and adding the description and takeaways of your analysis similar to what we've practiced in class.
+Warmer dry days had noticeably more crashes, while temperature made less of a difference on rainy days.
 
-## Project Purpose
+Crashes on rainy days were slightly less serious, with a slightly smaller share of severe and fatal crashes compared to crashes on dry days.
 
-DELETE THIS The purpose of this project is to provide you with an opportunity to put into practice *everything* that you have learned over the course of the semester and to push yourselves. To this end, you'll work in teams to conduct your own Exploratory Data Analysis, posing and answering your own research question(s). The [Example Report](https://github.com/Stat184-Fall2024/Course_Project_Guidelines/blob/main/ExampleReport.pdf) found in this repo will provide you with a target to aim for. Please note that this example is purposefully written to be a high-quality example and contains extra features.
+We did not run any statistical tests, so we cannot say whether these differences are statistically significant.
 
 ## Project Guidelines 
 
@@ -38,7 +38,7 @@ DELETE THIS The purpose of this project is to provide you with an opportunity to
 - [x] Prepare a reproducible report.
   - [x] Use a QMD file; the output type is PDF.
   - [x] The report should be well organized with section headings
-  - [ ] Code should __only__ be found in a Code Appendix at the end for a PDF, not in the body of your report. Your code appendix should be entirely legible (not printed off the page of the PDF).
+  - [x] Code should __only__ be found in a Code Appendix at the end for a PDF, not in the body of your report. Your code appendix should be entirely legible (not printed off the page of the PDF).
     - __TIP!__ The following code chunk can be added to a QMD file and will automatically build a section of code.
 ````
       ```{r codeAppend, ref.label=knitr::all_labels(), echo=TRUE, eval=FALSE}
@@ -52,20 +52,20 @@ DELETE THIS The purpose of this project is to provide you with an opportunity to
     - [x] Data visualizations should show a variety of your skills and geometries.
     - [ ] __Optional__: If your research question/data make sense to do so, try creating an advanced visualization (e.g., maps, networks).
     - [ ] Data visualizations should be appropriately sized--not too small and not too big.
-    - [ ] Figures and Tables should have appropriate captions and appropriately cross-referenced in the body of your report.
+    - [x] Figures and Tables should have appropriate captions and appropriately cross-referenced in the body of your report.
     - [x] Your team must produce at least one table that is *not* a display of raw data (no raw data should be present in the body of the report).
     - [x] Your team must produce at least one plot/graph.
-    - [ ] There should be narrative text helping readers to better understand what the visualization helps them to learn about the data and context.
-  - [ ] Your report should narrative text (beyond explaining tables and figures) that explains the context and helps the reader make sense of what is going on.
+    - [x] There should be narrative text helping readers to better understand what the visualization helps them to learn about the data and context.
+  - [x] Your report should narrative text (beyond explaining tables and figures) that explains the context and helps the reader make sense of what is going on.
   - [ ] __Optional:__ For those who want to challenge themselves further, feel free to include a section on using other statistical methods such as hypothesis testing, regression, ANOVA, or machine learning--see Chapter 18 of the Data Computing eBook.
   - [x]  You should properly cite any work you reference (including data) according to your choice of citation style. I've included files for APA7 and MLA9 as part of this template. If you want to use a different citation style, you will need download the CSL file from the [Zotero Style Respository](https://www.zotero.org/styles/) and include it in your team's repo.
 - [x] Use GitHub to share changes and edits; there should be multiple commits to your repo.
   - [x] Each team member must have at least two (2) commits in the repo's history.
   - [x] There should be at must be at least one Pull Request that resulted in a successful merging of two branches.
   - [x] One team member should create the Pull Request while a *different* team member should review and complete the Pull Request.
-  - [ ] Ensure that I have access to your repo.
+  - [x] Ensure that I have access to your repo.
   - [ ] __Optional:__ Use the repo's Issues system to track and address any problems, core tasks, etc. 
-- [ ] All code should be written according to a Style Guide of your choice. List this Style Guide as a code comment in your first code chunk.
+- [x] All code should be written according to a Style Guide of your choice. List this Style Guide as a code comment in your first code chunk.
   - __Possible Style Guides:__ There are several different coding Style Guides you can follow; here are a few. [The BOAST Style Guide](https://educationshinyappteam.github.io/Style_Guide/coding.html), [The Tidyverse Style Guide](https://style.tidyverse.org/), [Google's R Style Guide](https://google.github.io/styleguide/Rguide.html)
 - [x] Sign up for your Work-in-Progress Presentation (in-class, Dec. 2nd)
 - [x] Complete your Work-in-Progress Presentation (details below)
