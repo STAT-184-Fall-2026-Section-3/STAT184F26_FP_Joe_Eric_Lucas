@@ -1,4 +1,16 @@
-# Stat 184 Final Project--Fall 2026
+# Exploring the Relationship Between Weather and Traffic Crashes in San Francisco
+
+STAT 184 Final Project - Fall 2026
+
+Authors: Joe Kranyak, Eric Chung, Lucas Armbruster
+
+## Project Description
+
+This project explores the relationship between weather conditions and traffic crashes in San Francisco from 2005 through 2025. Using traffic crash data from DataSF and daily weather data from NOAA, we examine how precipitation and temperature relate to daily injury crash counts and whether crash severity differs between rainy and dry days.
+
+## Key Takeaways
+
+ADD LATER
 
 This repo will serve as the template file for the final course project. Further, this README file contains the project guidelines as a checklist, key dates to be aware of, the list of learning outcomes being assessed with this project, and a few suggestions. Be sure to read through all portions of the README carefully. For your final GitHub repository, you should update this README, leaving only the checklist, and adding the description and takeaways of your analysis similar to what we've practiced in class.
 
